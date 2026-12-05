@@ -1,0 +1,25 @@
+# Compiles the project on every PR and every push to main.
+# "Codes with syntax errors will be automatically given a score of 0" — this check catches that early.
+name: build
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile (warnings are errors)
+        run: |
+          shopt -s nullglob
+          files=(src/*.c M182_MP1_*.c)
+          if [ ${#files[@]} -eq 0 ]; then echo "No C files yet - nothing to build."; exit 0; fi
+          gcc --version
+          gcc -Wall -Wextra -Werror -Isrc "${files[@]}" -o mp1

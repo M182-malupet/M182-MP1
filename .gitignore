@@ -1,0 +1,17 @@
+# Build output
+mp1
+*.exe
+*.o
+*.obj
+*.out
+a.out
+# Submission archive (built at the end, not versioned)
+*.zip
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+# Personal Claude settings (the shared skill in .claude/skills IS committed)
+.claude/settings.local.json
