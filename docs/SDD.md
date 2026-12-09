@@ -57,7 +57,7 @@ extern int recordCount;
 <!-- Note any limits, e.g. studentID[10] holds 9 characters + '\0': "2026-00123" is 10 characters —
      decide and document how the group handles that (see open question in PRD §7). -->
 
-## 4. Memory management  ← the instructor reads this closely
+## 4. Memory management  
 
 | Moment | Call | Size | On failure |
 | --- | --- | --- | --- |
