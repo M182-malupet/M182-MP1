@@ -17,7 +17,6 @@
 
 
 typedef struct {
-    Student *studentList = NULL;
     char studentID[10]; // Unique identitfier 2026-12345
     char lastName[50];
     char firstName[50];
@@ -25,32 +24,89 @@ typedef struct {
     int age;
     char course[20];
     float GWA;
-    int recordCount = 0;
 } Student;
 int menuNum;
+Student *studentList = NULL;
+int recordCount = 0;
 
 int recordCounter(int arrayNatin){
     //counts teh number of student in the class array
 }
 
-// void realloc(void){
-//     //function to be used when appending records
-// }
 
-int loadRecords(int smth){
+int loadRecords(){
     // StartUp Routine
     // Reads data from initial file 
+
+    FILE *file;
+    file = fopen("students.csv", "r");
+
+    if (file == NULL){
+        printf("Failed to open the csv file.\n");
+        return -1;
+    }
+
+    Student students[100];
+
+    /* the number of values that were read successfully from each line*/
+    int read;
+
+    /* tracks the number of records read on the file*/
+    int records = 0;
+
+    do {
+
+        read = fscanf(file,
+                    "%10[^,],%49[^,],%49[^,],%c,%d,%19[^,],%lf\n",
+                    students[records].studentID,
+                    students[records].lastName,
+                    students[records].firstName,
+                    &students[records].sex,
+                    &students[records].age,
+                    students[records].course,
+                    &students[records].GWA);
+
+    } while (!feof(file));
+
+    
+    if (read != EOF && read != 7) {
+        printf("File format incorrect.\n");
+        fclose(file);
+        return -1;
+    }
+
+    if (ferror(file)) {
+        printf("Error reading the file.\n");
+        fclose(file);
+        return -1;
+    }
+
+    fclose(file);
+
+    printf("\n%d", records);
+
+    for (int i = 0; i < records; i++){
+        printf("%s,%s,%s,%c,%d,%s,%lf\n",
+                students[i].studentID,
+                students[i].lastName,
+                students[i].firstName,
+                students[i].sex,
+                students[i].age,
+                students[i].course,
+                students[i].GWA);
+        printf("\n");
+    }
 }
 
 int displayAllRecords(int smth){
-    if (studentList == NULL){
+    if (studentList == NULL){   
         loadRecords(smth);
     if (studentList == NULL) {
         printf("\nNo Records Found!\n");
         return 0;
     }
-}
-for (int i = 0; i < recordCount; i++) {
+    
+    for (int i = 0; i < recordCount; i++) {
 printf("%s | %s | %s | %c | %d | %s | %f\n",
     studentList[i].studentID,
     studentList[i].lastName,
@@ -172,7 +228,7 @@ int menu(){
     scanf("%d", &menuNum);
     switch (menuNum){
         case 1:
-            loadRecords(1);
+            loadRecords();
             break;
         case 2:
             displayAllRecords(1);
