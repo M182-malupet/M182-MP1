@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <ctype.h>
 
 // Main Pointer: A global or system-level pointer Student *studentList must point
 // to the dynamically allocated block of memory holding all records.
@@ -16,8 +17,9 @@
 // allocated memory.
 
 
+
 typedef struct {
-    char studentID[10]; // Unique identitfier 2026-12345
+    char studentID[11]; 
     char lastName[50];
     char firstName[50];
     char sex;
@@ -25,229 +27,727 @@ typedef struct {
     char course[20];
     float GWA;
 } Student;
-int menuNum;
 
-int recordCounter(int arrayNatin){
-    //counts teh number of student in the class array
+
+// return handling
+void error(int returnValue){
+    switch (returnValue){
+        case 0:
+            // NO ERROR
+            printf("Function succesfully execeuted!\n");
+            break;
+        case 1:
+            printf("Failed to open the csv file.\n");
+            break;
+        case 2:
+            printf("Failed to allocate memory\n");
+            break;
+        case 3:
+            printf("Failed to load, the CSV file is empty.");
+            break;
+        case 4:
+            printf("Failed to reallocate new memory size!");
+            break;
+        default:
+            break;
+    }
 }
 
+Student *studentList;
+FILE *studentsCSV;
+int recordCount;
+char buffer[1000];
+char *token;
 
+int recordCounter(FILE *filePointer){
+    int count = 0;
+    while (fgets(buffer, sizeof(buffer), filePointer)){
+        // printf("\n%s", buffer);
+        count++;
+    }
+    return count;
+}
 int loadRecords(){
-    // StartUp Routine
-    // Reads data from initial file 
+    // opens the file
+    studentsCSV = fopen("students.csv", "r");
 
-    FILE *file;
-    file = fopen("students.csv", "r");
+    //checks if failed to open file
+    if (studentsCSV == NULL){
+        return 1;
+    } 
 
-    if (file == NULL){
-        printf("Failed to open the csv file.\n");
-        return -1;
-    }
-
-    Student students[100];
-
-    /* the number of values that were read successfully from each line*/
-    int read;
-
-    /* tracks the number of records read on the file*/
-    int records = 0;
-
-    do {
-
-        read = fscanf(file,
-                    "%10[^,],%49[^,],%49[^,],%c,%d,%19[^,],%lf\n",
-                    students[records].studentID,
-                    students[records].lastName,
-                    students[records].firstName,
-                    &students[records].sex,
-                    &students[records].age,
-                    students[records].course,
-                    &students[records].GWA);
-
-    } while (!feof(file));
-
+    recordCount = recordCounter(studentsCSV);
     
-    if (read != EOF && read != 7) {
-        printf("File format incorrect.\n");
-        fclose(file);
-        return -1;
-    }
+    fclose(studentsCSV);
 
-    if (ferror(file)) {
-        printf("Error reading the file.\n");
-        fclose(file);
-        return -1;
-    }
+    printf("Total Number of Students: %d\n", recordCount);
 
-    fclose(file);
+    //checks CSV is empty
+    if (recordCount == 0) {
+        return 3;
+    };
 
-    printf("\n%d", records);
+    //allocates memory for the global array pointer
+    studentList = calloc(recordCount,sizeof(Student));
 
-    for (int i = 0; i < records; i++){
-        printf("%s,%s,%s,%c,%d,%s,%lf\n",
-                students[i].studentID,
-                students[i].lastName,
-                students[i].firstName,
-                students[i].sex,
-                students[i].age,
-                students[i].course,
-                students[i].GWA);
-        printf("\n");
-    }
-}
-
-int displayAllRecords(int smth){
-    if (s   tudentList == NULL){   
-        loadRecords(smth);
+    //check if calloc failed to allocate memory
     if (studentList == NULL) {
-        printf("\nNo Records Found!\n");
-        return 0;
+        return 2;
     }
+
+
+
+    //rereading the file to store into the struct
+    studentsCSV = fopen("students.csv", "r");
+
+    if (studentsCSV == NULL){
+        return 1;
+    }
+
+    int i = 0;
+    while (fgets(buffer, sizeof(buffer), studentsCSV)){
+        token = strtok(buffer, ",\r\n");
+        strcpy(studentList[i].studentID, token);
+
+        token = strtok(NULL, ",\r\n");
+        strcpy(studentList[i].lastName, token);
+
+        token = strtok(NULL, ",\r\n");
+        strcpy(studentList[i].firstName, token);
+
+        token = strtok(NULL, ",\r\n");
+        studentList[i].sex = token[0];
+
+        token = strtok(NULL, ",\r\n");
+        studentList[i].age = atoi(token);
+
+        token = strtok(NULL, ",\r\n");
+        strcpy(studentList[i].course, token);
+
+        token = strtok(NULL, ",\r\n");
+        studentList[i].GWA = atof(token);
+
+        i++;
+    }
+    fclose(studentsCSV);
+
+    return 0;
 }
+
+int displayAllRecords(){
+    if (studentList == NULL) {
+        printf("Load the CSV file first!");
+        return 3;
+    }
+    
+    for (int i = 0; i < recordCount; i++) {
+        printf("------------------------------\n");
+        printf("Student ID : %s\n", studentList[i].studentID);
+        printf("Name       : %s, %s\n", studentList[i].lastName, studentList[i].firstName);
+        printf("Sex        : %c\n", studentList[i].sex);
+        printf("Age        : %d\n", studentList[i].age);
+        printf("Course     : %s\n", studentList[i].course);
+        printf("GWA        : %.2f\n", studentList[i].GWA);
+    }
+    printf("------------------------------\n");
+    return 0;
+}
+
 
 int sortRecords(int smth){
     //
 }
 
-int searchRecord(int smth){
-    //
+
+int findRecordIndex(const char *targetID) {
+    for (int i = 0; i < recordCount; i++) {
+        if (strcmp(studentList[i].studentID, targetID) == 0) {
+            return i;
+        }
+    }
+    return -1;
 }
 
-int editRecord(int smth){
-    //
+// Module (iv): Search Record by ID
+int searchRecord() {
+    char targetID[11];
+    int index;
+
+    if (studentList == NULL || recordCount == 0) {
+        printf("\nNo student records loaded in memory.\n");
+        return -1;
+    }
+
+    printf("\nEnter Student ID to search (e.g., 2020-31680): ");
+    scanf("%10s", targetID);
+    while (getchar() != '\n'); // Flush leftover input buffer
+
+    index = findRecordIndex(targetID);
+
+    if (index != -1) {
+        printf("\n--- Student Record Found ---\n");
+        printf("Student ID : %s\n", studentList[index].studentID);
+        printf("Name       : %s, %s\n", studentList[index].lastName, studentList[index].firstName);
+        printf("Sex        : %c\n", studentList[index].sex);
+        printf("Age        : %d\n", studentList[index].age);
+        printf("Course     : %s\n", studentList[index].course);
+        printf("GWA        : %.2f\n", studentList[index].GWA);
+        printf("------------------------------\n");
+    } else {
+        printf("\nStudent with ID \"%s\" was not found.\n\n", targetID);
+    }
+
+    return index;
 }
 
-int addStudent(int smth){
-    //
+int writeRecordsToCSV(const char *filename) {
+    FILE *fp = fopen(filename, "w");
+    if (fp == NULL) {
+        printf("Error in opening %s\n", filename);
+        return 0;
+    }
+
+    for (int i = 0; i < recordCount; i++) {
+        fprintf(fp, "%s,%s,%s,%c,%d,%s,%.2f\n",
+                studentList[i].studentID,
+                studentList[i].lastName,
+                studentList[i].firstName,
+                studentList[i].sex,
+                studentList[i].age,
+                studentList[i].course,
+                studentList[i].GWA);
+    }
+
+    if (fclose(fp) == EOF) {
+        printf("Error in closing %s\n", filename);
+        return 0;
+    }
+    return 1;
 }
+
+int editRecord(){
+    char ID[11];
+	int choice, ch;
+	
+    while ((ch = getchar()) != '\n' && ch != EOF);
+	printf("Enter Student ID: ");
+	if (fgets(ID, sizeof(ID), stdin) != NULL) 
+    		ID[strcspn(ID, "\r\n")] = '\0';
+	
+	int found = findRecordIndex(ID);
+	if (found == -1) {
+		printf("Student ID not found.\n");
+		return 0;	
+	}
+	
+    printf("1. Last Name\n2. First Name\n3. Sex\n4. Age\n5. Course\n6. GWA\n");
+	
+    while(1){
+		printf("Which field do you want to edit? ");
+   		int result = scanf("%d", &choice);
+   		while ((ch = getchar()) != '\n' && ch != EOF);   
+
+    		if (result != 1 || choice < 1 || choice > 6) {
+       	 		printf("Invalid input\n");
+        		continue;                                    
+  		}	
+
+   		break;                   
+	}
+	
+	switch(choice){
+		case 1:
+        		printf("Enter new Last Name: ");
+			if(fgets(studentList[found].lastName, sizeof(studentList[found].lastName), stdin) != NULL){
+				studentList[found].lastName[strcspn(studentList[found].lastName, "\r\n")] = '\0';
+			} else {
+                return 0;
+            }
+            break;
+
+	    case 2:
+			printf("Enter new First Name: ");
+			if(fgets(studentList[found].firstName, sizeof(studentList[found].firstName), stdin) != NULL){
+				studentList[found].firstName[strcspn(studentList[found].firstName, "\r\n")] = '\0';
+			} else {
+                return 0;
+            }
+            break;
+			
+		case 3: {
+			char sex;
+			while (1){	
+				sex = 0;
+				printf("Enter new Sex (M/F): ");
+				scanf(" %c", &sex);
+				while ((ch = getchar()) != '\n' && ch != EOF);
+				if(sex != 'M' && sex != 'F' ){
+					printf("Invalid input\n");
+					continue;
+				}
+				break;
+			}
+			studentList[found].sex = sex;
+			break;
+		}
+	
+		case 4: {
+			int age ;		
+			while(1){
+				age = 0;
+				printf("Enter new Age: ");
+				scanf("%d", &age);
+				while ((ch = getchar()) != '\n' && ch != EOF);
+				if( age <= 0){
+					printf("Invalid input\n");
+					continue;
+				}
+				break;
+			}
+			studentList[found].age = age;
+			break;
+		}
+	
+		case 5:
+			printf("Enter new Course: ");
+			if(fgets(studentList[found].course, sizeof(studentList[found].course), stdin) != NULL) {
+				studentList[found].course[strcspn(studentList[found].course, "\r\n")] = '\0';
+            } else {
+                return 0;
+            }
+			break;		
+		case 6: {
+			float gwa ;
+			while(1){
+				gwa = 0;
+				printf("Enter new GWA: ");
+				scanf("%f", &gwa);
+				while ((ch = getchar()) != '\n' && ch != EOF);
+				if( gwa < 1.00 || gwa > 5.00){
+					printf("Invalid input\n");
+					continue;
+				}
+				break;
+			}
+			studentList[found].GWA = gwa;
+			break;
+		}
+	}
+
+	if (!writeRecordsToCSV("students.csv")) {
+        printf("CSV was not updated.\n");
+        return 0;
+    }
+
+    printf("Record updated and saved to students.csv.\n");
+}
+
+int idCheck(const char *str){
+    if (str == NULL) {
+        return 0;
+    }
+
+    if (strlen(str) != 10) {
+        return 0;
+    }
+
+    if (str[0] != '2' || str[1] != '0' || str[2] != '2' || str[4] != '-') {
+        return 0;
+    }
+
+    if (!isdigit((unsigned char)str[3])) {
+        return 0;
+    }
+
+    for (int i = 5; i < 10; i++) {
+        if (!isdigit((unsigned char)str[i])) {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+int addStudent() {
+    int choose, ch;
+    char valid = 'N';
+    char newID[11];
+    int inputResult;
+
+    printf("Please choose a method for adding to records:\n");
+
+    do {
+        printf("------------------------------\n");
+        printf("[1] Add a student manually\n");
+        printf("[2] Add from another CSV file\n");
+
+        inputResult = scanf("%d", &choose);
+        while ((ch = getchar()) != '\n' && ch != EOF);
+
+        if (inputResult != 1 || (choose != 1 && choose != 2)) {
+            printf("Enter a valid input!\n");
+        }
+    } while (inputResult != 1 || (choose != 1 && choose != 2));
+
+    if (choose == 1) {
+        do { // Student ID
+            printf("Enter the Student ID [202X-XXXXX]: ");
+
+            if (fgets(newID, sizeof(newID), stdin) == NULL) {
+                return 0;
+            }
+
+            newID[strcspn(newID, "\r\n")] = '\0';
+
+            if (idCheck(newID) == 0) {
+                printf("Enter a valid ID!\n");
+            }
+            else if (findRecordIndex(newID) != -1) {
+                printf("ID already exists!\n");
+            }
+            else {
+                valid = 'Y';
+            }
+
+        } while (valid == 'N');
+
+        // Allocate memory
+        Student *resize = realloc(studentList, (recordCount + 1) * sizeof(Student));
+
+        if (resize == NULL) {
+            printf("Memory allocation failed!\n");
+            return 4;
+        }
+
+        studentList = resize;
+        studentList[recordCount] = (Student){0};
+
+        strcpy(studentList[recordCount].studentID, newID);
+
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);
+        // Last Name
+        printf("Enter last name: ");
+        if (fgets(studentList[recordCount].lastName,
+                  sizeof(studentList[recordCount].lastName), stdin) == NULL) {
+            return 0;
+        }
+        studentList[recordCount].lastName[
+            strcspn(studentList[recordCount].lastName, "\r\n")] = '\0';
+
+        // First Name
+        printf("Enter first name: ");
+        if (fgets(studentList[recordCount].firstName,
+                  sizeof(studentList[recordCount].firstName), stdin) == NULL) {
+            return 0;
+        }
+        studentList[recordCount].firstName[
+            strcspn(studentList[recordCount].firstName, "\r\n")] = '\0';
+
+        // Sex
+        while (1) {
+            char sex;
+
+            printf("Enter sex [M/F]: ");
+            inputResult = scanf(" %c", &sex);
+            while ((ch = getchar()) != '\n' && ch != EOF);
+
+            if (inputResult != 1 || (sex != 'M' && sex != 'F')) {
+                printf("Invalid input!\n");
+                continue;
+            }
+
+            studentList[recordCount].sex = sex;
+            break;
+        }
+
+        // Age
+        while (1) {
+            int age;
+
+            printf("Enter age: ");
+            inputResult = scanf("%d", &age);
+            while ((ch = getchar()) != '\n' && ch != EOF);
+
+            if (inputResult != 1 || age <= 0) {
+                printf("Invalid age!\n");
+                continue;
+            }
+
+            studentList[recordCount].age = age;
+            break;
+        }
+
+        // Course
+        printf("Enter course: ");
+        if (fgets(studentList[recordCount].course,
+                  sizeof(studentList[recordCount].course), stdin) == NULL) {
+            return 0;
+        }
+        studentList[recordCount].course[
+            strcspn(studentList[recordCount].course, "\r\n")] = '\0';
+
+        // GWA
+        while (1) {
+            float gwa;
+
+            printf("Enter GWA: ");
+            inputResult = scanf("%f", &gwa);
+            while ((ch = getchar()) != '\n' && ch != EOF);
+
+            if (inputResult != 1 || gwa < 1.00 || gwa > 5.00) {
+                printf("Invalid GWA! Enter a value between 1.00 and 5.00.\n");
+                continue;
+            }
+
+            studentList[recordCount].GWA = gwa;
+            break;
+        }
+
+        // Update record count
+        recordCount++;
+
+        // Update CSV file
+        if (!writeRecordsToCSV("students.csv")) {
+            printf("CSV was not updated.\n");
+            return 0;
+        }
+
+        printf("Student record successfully added!\n");
+        return 0;
+    }
+
+    else {
+        // Pull records from another CSV file
+        printf("CSV import functionality is not yet implemented.\n");
+        return 0;
+    }
+}
+
+
 int deleteRecord(int smth){
-    //
+    // 
 }
+int totalStudents();
+int totalMales();
+int totalFemales();
+float meanAges();
+float medianAges();
+int modeAges();
+int gwa(int top);
+int valedictorian();
+int latinCounter();
 
-int summarizeRecords(int smth){
-    
+int summarizeRecords(){
+    if (studentList == NULL) {
+        printf("\n No records!\n");
+        return 0;
+    } else {
+        if (recordCount == 0) {
+            printf("\n No records!\n");
+            return 0;
+        }
+    }
     printf("Statistical Overview of Students\n");
     printf("------------------------------\n");
 
-    int totalStudents(int smth){
-        //
-    }
-    int totalMales(int smth){
-        //
-    }
+    printf("Total Number of Students: %d\n", totalStudents());
+    printf("Number of Males: %d\n", totalMales());
+    printf("Number of Females: %d\n\n", totalFemales());
 
-    int totalFemale(int smth){
-        //
-    }
+    printf("Age Statistics\n");
+    printf("Mean Age: %.0f\n", meanAges());
+    printf("Median Age: %.0f\n", medianAges());
+    printf("Mode Age: %d\n\n", modeAges());
 
+    printf("Top Academic Honor\n");
+    int top = valedictorian();
+    gwa(top);
 
+    printf("\nLatin Honors Count\n");
+    latinCounter();
 
-    // Age Statistics
-
-    int meanAges(int smth){
-        //
-    }
-
-    int medianAges(int smth){
-        //
-    }
-
-    int modeAges(int smth){
-        //
-    }
-
-
-    // Top Academic Honor
-
-    int valedictorian(int smth){
-        // WhoFunction()
-
-        //GWA display ()
-    }
-
-    int latinCounter(int smth){
-        // Summa
-
-        // Magna
-
-        // Cum
-    }
-
-
-    // ---------------------
-    // Statistical Overview of Student Records
-
-    // Total Number of Students: 20
-    // Number of Males: 9
-    // Number of Females: 11
-
-    // Age Statistics (in Years)
-    // Mean Age: 18
-    // Median Age: 19
-    // Mode Age: 16
-
-    // Top Academic Honor
-    // Valedictorian: Izuku Midoriya
-    // GWA: 1.03
-
-    // Latin Honors Count
-    // Summa cum laude: 2
-    // Magna Cum laude: 2
-    // Cum laude: 7
-    // ---------------------
+    return 0;
 }
 
-int gwa(int smth){
-    //
+    int totalStudents(){
+        return recordCount;
+    }
+    int totalMales(){
+        int count = 0;
+        for (int i = 0; i < recordCount; i++) {
+            if (studentList[i].sex == 'M') {
+                count++;
+            } 
+        }
+        return count;
+    }
+    int totalFemales(){
+        int count = 0;
+        for ( int i = 0; i < recordCount; i++) {
+            if (studentList[i].sex == 'F') {
+                count++;
+    	}	
+	}
+    return count;
+}
+    // Age Statistics
+
+    float meanAges(){
+       int sum = 0;
+        for (int i = 0; i < recordCount; i++) {
+            sum = sum + studentList[i].age;
+        }
+        return (float) sum/ recordCount;
+    }
+
+    float  medianAges(){
+        int length = recordCount;
+        int a[length];
+
+        for ( int i = 0; i < length; i++){
+            a[i] = studentList[i].age;
+        }
+
+        for (int i = 0; i < length; i++){
+            for( int j = 0; j < (length - 1); j++) {
+                if (a[j] > a[j+1]){
+                    int temp = a[j];
+                    a[j] = a[j+1];
+                    a[j+1] = temp;
+            }
+        }
+    }
+
+    if (length % 2 != 0){
+        return a[length / 2];
+    }
+    else {
+        return (a[(length - 1) / 2] +a[length/2])/2;
+    }
+}   
+    int modeAges(){
+		if (recordCount <= 0) {
+			return 0;
+		}
+		
+        int length = recordCount;
+        int a[length];
+
+        for ( int i = 0; i < length; i++){
+            a[i] = studentList[i].age;
+    }
+        int highestValue = 0;    
+        int highestCount = 0;
+
+        for ( int i = 0; i < length; i++){
+             int count = 0;
+
+             for (int j = 0; j < length; j++)
+                 if (a[j] == a[i]){
+                    count++;
+                 }
+        if (count > highestCount){
+            highestCount = count;
+            highestValue = a[i];
+            }
+        }
+        return highestValue;
+    }
+
+    // Top Academic Honor
+
+    int valedictorian(){
+        int top = 0;
+        for (int i = 1; i < recordCount; i++){
+            if (studentList[i].GWA < studentList[top].GWA){
+                top = i;
+            }
+        }
+            printf("Valedictorian: %s %s\n", studentList[top].firstName, studentList[top].lastName);
+            return top;
+        }    
+    int gwa(int top){
+            printf("GWA: %.2f\n", studentList[top].GWA);
+            return 0;
+}
+
+    int latinCounter(){
+        int summa = 0;
+        int magna = 0;
+        int cum = 0;
+    
+        for (int i = 0; i < recordCount; i++) {
+            if (studentList[i].GWA >= 1.00 && studentList[i].GWA <= 1.20) {
+                summa++; 
+            }
+            else if (studentList[i].GWA > 1.20 && studentList[i].GWA <= 1.45) {
+                magna++; 
+            }
+            else if (studentList[i].GWA > 1.45 && studentList[i].GWA <= 1.75) {
+                cum++; 
+            }
+        }
+        printf("Summa cum laude: %d\n", summa);
+        printf("Magna cum laude: %d\n", magna);
+        printf("Cum laude: %d\n", cum);
+        printf("------------------------------\n");
 }
 
 int saveRecords(int smth){
-    //
+    printf("did 9");
 }
 
-int menu(){
-    printf("Please Select the function to perform\n");
-    printf("------------------------------\n");
-    printf("[1] Load Records\n[2] Display All Records\n[3] Sort Records GWA or by LastName\n[4] Search Record by ID\n[5] Edit Record\n[6] Add a student\n[7] Delete a Record by ID\n[8] Statistical Overview\n[9] Save Records and Exit\n");
-    printf("------------------------------\n");
-    
-    scanf("%d", &menuNum);
+int menu(int menuNum){
     switch (menuNum){
         case 1:
-            loadRecords();
+            error(loadRecords());
             break;
         case 2:
-            displayAllRecords(1);
+            error(displayAllRecords());
             break;
         case 3:
             sortRecords(1);
             break;
         case 4:
-            searchRecord(1);
+            searchRecord();
             break;
         case 5:
-            editRecord(1);
+            editRecord();
             break;
         case 6:
-            addStudent(1);
+            error(addStudent());
             break;
         case 7:
             deleteRecord(1);
             break;
         case 8:
-            summarizeRecords(1);
+            summarizeRecords();
             break;
         case 9:
-            summarizeRecords(1);
+            saveRecords(1);
             break;
         default:
             printf("Please Enter Valid Function!\n");
-            menu();
     }
 }
 
+// free()
+
+
 int main() {
 
-    menu();
+    int num = 0;
+    
+    do {
+        printf("Please Select the function to perform\n");
+        printf("------------------------------\n");
+        printf("[1] Load Records\n[2] Display All Records\n[3] Sort Records GWA or by LastName\n[4] Search Record by ID\n[5] Edit Record\n[6] Add a student\n[7] Delete a Record by ID\n[8] Statistical Overview\n[9] Save Records and Exit\n");
+        printf("------------------------------\n");
+    
+        scanf("%d", &num);
+        menu(num);
+    } while (num != 9);
+
+    // free();
     return 0;
 }
