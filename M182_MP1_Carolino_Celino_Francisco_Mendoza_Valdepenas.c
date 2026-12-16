@@ -15,9 +15,7 @@
 // Cleanup: The program must call free(studentList) before exiting to release
 // allocated memory.
 
-
 typedef struct {
-    Student *studentList = NULL;
     char studentID[10]; // Unique identitfier 2026-12345
     char lastName[50];
     char firstName[50];
@@ -25,8 +23,10 @@ typedef struct {
     int age;
     char course[20];
     float GWA;
-    int recordCount = 0;
 } Student;
+
+Student *studentList = NULL;
+int recordCount = 0;
 int menuNum;
 
 int recordCounter(int arrayNatin){
