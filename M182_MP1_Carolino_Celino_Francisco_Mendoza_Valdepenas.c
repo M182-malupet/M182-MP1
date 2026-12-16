@@ -16,7 +16,7 @@
 // Cleanup: The program must call free(studentList) before exiting to release
 // allocated memory.
 
-
+ 
 
 typedef struct {
     char studentID[11]; 
