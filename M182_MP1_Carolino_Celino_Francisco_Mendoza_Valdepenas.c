@@ -514,19 +514,240 @@ int addStudent() {
 
         printf("Student record successfully added!\n");
         return 0;
-    }
+    } else {
+        FILE *importCSV = fopen("additionalstudents.csv", "r");
 
-    else {
-        // Pull records from another CSV file
-        printf("CSV import functionality is not yet implemented.\n");
+        if (importCSV == NULL) {
+            printf("Failed to open additionalstudents.csv!\n");
+            return 1;
+        }
+
+        char line[1000];
+        int importedCount = 0;
+        int skippedCount = 0;
+
+        while (fgets(line, sizeof(line), importCSV)) {
+            Student newStudent = {0};
+            char *fields[7];
+            char *token;
+
+            // Separate the CSV row into seven fields
+            token = strtok(line, ",\r\n");
+
+            int validRow = 1;
+
+            for (int i = 0; i < 7; i++) {
+                if (token == NULL) {
+                    validRow = 0;
+                    break;
+                }
+
+                fields[i] = token;
+                token = strtok(NULL, ",\r\n");
+            }
+
+            // Reject rows with missing or extra fields
+            if (!validRow || token != NULL) {
+                skippedCount++;
+                continue;
+            }
+
+            // Validate field lengths
+            if (strlen(fields[0]) >= sizeof(newStudent.studentID) ||
+                strlen(fields[1]) >= sizeof(newStudent.lastName) ||
+                strlen(fields[2]) >= sizeof(newStudent.firstName) ||
+                strlen(fields[3]) != 1 ||
+                strlen(fields[5]) >= sizeof(newStudent.course)) {
+
+                skippedCount++;
+                continue;
+            }
+
+            // Validate Student ID and check for duplicates
+            if (!idCheck(fields[0]) || findRecordIndex(fields[0]) != -1) {
+                skippedCount++;
+                continue;
+            }
+
+            // Validate sex
+            char sex = (char)toupper((unsigned char)fields[3][0]);
+
+            if (sex != 'M' && sex != 'F') {
+                skippedCount++;
+                continue;
+            }
+
+            // Validate age
+            char *ageEnd;
+            long age = strtol(fields[4], &ageEnd, 10);
+
+            if (*fields[4] == '\0' || *ageEnd != '\0' ||
+                age <= 0 || age > 2147483647L) {
+
+                skippedCount++;
+                continue;
+            }
+
+            // Validate GWA
+            char *gwaEnd;
+            float gwa = strtof(fields[6], &gwaEnd);
+
+            if (*fields[6] == '\0' || *gwaEnd != '\0' ||
+                !isfinite(gwa) || gwa < 1.00 || gwa > 5.00) {
+
+                skippedCount++;
+                continue;
+            }
+
+            // Copy validated data into the temporary structure
+            strcpy(newStudent.studentID, fields[0]);
+            strcpy(newStudent.lastName, fields[1]);
+            strcpy(newStudent.firstName, fields[2]);
+            newStudent.sex = sex;
+            newStudent.age = (int)age;
+            strcpy(newStudent.course, fields[5]);
+            newStudent.GWA = gwa;
+
+            // Expand the student array
+            Student *resize = realloc(
+                studentList,
+                (recordCount + 1) * sizeof(Student)
+            );
+
+            if (resize == NULL) {
+                printf("Memory allocation failed!\n");
+                fclose(importCSV);
+                return 4;
+            }
+
+            studentList = resize;
+
+            // Store the new student
+            studentList[recordCount] = newStudent;
+            recordCount++;
+            importedCount++;
+        }
+
+        fclose(importCSV);
+
+        printf("\nCSV Import Completed!\n");
+        printf("Successfully imported: %d\n", importedCount);
+        printf("Skipped records: %d\n", skippedCount);
+
+        if (importedCount == 0) {
+            printf("No new records were imported.\n");
+            return 0;
+        }
+
+        // Update the main CSV file
+        if (!writeRecordsToCSV("students.csv")) {
+            printf("CSV was not updated.\n");
+            return 0;
+        }
+
+        printf("Student records successfully added to students.csv!\n");
+
         return 0;
     }
+
 }
 
 
-int deleteRecord(int smth){
-    // 
+
+int deleteRecord() {
+    char ID[11];
+    int ch;
+
+    // Check if records are available
+    if (studentList == NULL || recordCount == 0) {
+        printf("No student records available!\n");
+        return 3;
+    }
+
+    while ((ch = getchar()) != '\n' && ch != EOF);
+
+    // ID search
+    printf("Enter Student ID to delete: ");
+    if (fgets(ID, sizeof(ID), stdin) == NULL) {
+        return 0;
+    }
+
+    ID[strcspn(ID, "\r\n")] = '\0';
+    // ID validity checker
+    if (strlen(ID) != 10) {
+        printf("Invalid Student ID!\n");
+        return 0;
+    }
+
+    int found = findRecordIndex(ID);
+    if (found == -1) {
+        printf("Student ID not found!\n");
+        return 0;
+    }
+
+    // Display the record being deleted
+    printf("\nStudent record selected for deletion:\n");
+    printf("Student ID : %s\n", studentList[found].studentID);
+    printf("Name       : %s, %s\n",
+           studentList[found].lastName,
+           studentList[found].firstName);
+
+
+    char confirm;
+
+    printf("\nAre you sure you want to delete this record? (Y/N): ");
+    scanf(" %c", &confirm);
+
+    while ((ch = getchar()) != '\n' && ch != EOF);
+
+    if (toupper((unsigned char)confirm) != 'Y') {
+        printf("Deletion cancelled.\n");
+        return 0;
+    }
+
+    // Shift subsequent records to the left
+    for (int i = found; i < recordCount - 1; i++) {
+        studentList[i] = studentList[i + 1];
+    }
+    recordCount--;
+
+    // Shrink memory
+    int resizeFailed = 0;
+
+    if (recordCount == 0) {
+        free(studentList);
+        studentList = NULL;
+    }
+    else {
+        Student *resize = realloc(
+            studentList,
+            recordCount * sizeof(Student)
+        );
+
+        if (resize == NULL) {
+            printf("Warning: Memory shrinking failed!\n");
+            resizeFailed = 1;
+        }
+        else {
+            studentList = resize;
+        }
+    }
+
+    // Update students.csv
+    if (!writeRecordsToCSV("students.csv")) {
+        printf("CSV was not updated!\n");
+        return 0;
+    }
+
+    printf("\nStudent record successfully deleted!\n");
+
+    if (resizeFailed) {
+        return 4;
+    }
+
+    return 0;
 }
+
 int totalStudents();
 int totalMales();
 int totalFemales();
@@ -718,7 +939,7 @@ int menu(int menuNum){
             error(addStudent());
             break;
         case 7:
-            deleteRecord(1);
+            deleteRecord();
             break;
         case 8:
             summarizeRecords();
