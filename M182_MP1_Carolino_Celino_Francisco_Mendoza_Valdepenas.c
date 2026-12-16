@@ -377,6 +377,10 @@ int summarizeRecords(int smth){
     }
 }   
     int modeAges(int smth){
+		if (recordCount <= 0) {
+			return 0;
+		}
+		
         int length = recordCount;
         int a[length];
 
