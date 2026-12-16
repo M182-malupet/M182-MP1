@@ -17,7 +17,7 @@
 
 
 typedef struct {
-    char studentID[10]; // Unique identitfier 2026-12345
+    char studentID[11]; // Unique identitfier 2026-12345
     char lastName[50];
     char firstName[50];
     char sex;
@@ -101,6 +101,7 @@ int loadRecords(){
 int displayAllRecords(int smth){
     if (studentList == NULL){   
         loadRecords(smth);
+    }
     if (studentList == NULL) {
         printf("\nNo Records Found!\n");
         return 0;
@@ -144,6 +145,7 @@ float meanAges(int smth);
 float medianAges(int smth);
 int modeAges(int smth);
 int valedictorian(int smth);
+int gwa(int smth);
 int latinCounter(int smth);
 
 int summarizeRecords(int smth){
@@ -159,16 +161,24 @@ int summarizeRecords(int smth){
     printf("Statistical Overview of Students\n");
     printf("------------------------------\n");
 
-    printf("Total Number of Students: %d\n", totalStudents());
-    printf("Number of Males: %d\n", totalMales());
-    printf("Number of Females: %d\n\n", totalFemales());
+    printf("Total Number of Students: %d\n", totalStudents(1));
+    printf("Number of Males: %d\n", totalMales(1));
+    printf("Number of Females: %d\n\n", totalFemales(1));
 
     printf("Age Statistics\n");
-    printf("Mean Age: %d\n", meanAges());
-    printf("Median Age: %d\n", medianAges());
-    printf("Mode Age: %d\n\n", modeAges());
-}
+    printf("Mean Age: %.0f\n", meanAges(1));
+    printf("Median Age: %.0f\n", medianAges(1));
+    printf("Mode Age: %d\n\n", modeAges(1));
 
+    printf("Top Academic Honor\n");
+    int top = valedictorian(1);
+    gwa(top);
+
+    printf("\nLatin Honors Count\n");
+    latinCounter(1);
+
+    return 0;
+}
 
     int totalStudents(int smth){
         return recordCount;
@@ -179,6 +189,7 @@ int summarizeRecords(int smth){
             if (studentList[i].sex == 'M') {
                 count++;
             } 
+        }
         return count;
     }
 
@@ -202,33 +213,105 @@ int summarizeRecords(int smth){
         return (float) sum/ recordCount;
     }
 
-    int medianAges(int smth){
-        int ages[recordCount];
+    float  medianAges(int smth){
+        int length = recordCount;
+        int a[length];
+
+        for ( int i = 0; i < length; i++){
+            a[i] = studentList[i].age;
+        }
+
+        for (int i = 0; i < length; i++){
+            for( int j = 0; j < (length - 1); j++) {
+                if (a[j] > a[j+1]){
+                    int temp = a[j];
+                    a[j] = a[j+1];
+                    a[j+1] = temp;
+            }
+        }
     }
 
+    if (length % 2 != 0){
+        return a[length / 2];
+    }
+    else {
+        return (a[(length - 1) / 2] +a[length/2])/2;
+    }
+}   
     int modeAges(int smth){
-        //
-    }
+        int length = recordCount;
+        int a[length];
 
+        for ( int i = 0; i < length; i++){
+            a[i] = studentList[i].age;
+    }
+        int highestValue = 0;    
+        int highestCount = 0;
+
+        for ( int i = 0; i < length; i++){
+             int count = 0;
+
+             for (int j = 0; j < length; j++)
+                 if (a[j] == a[i]){
+                    count++;
+                 }
+        if (count > highestCount){
+            highestCount = count;
+            highestValue = a[i];
+            }
+        }
+        return highestValue;
+    }
 
     // Top Academic Honor
 
     int valedictorian(int smth){
-        // WhoFunction()
-
-        //GWA display ()
-    }
-
+        int top = 0;
+        for (int i = 1; i < recordCount; i++){
+            if (studentList[i].GWA < studentList[top].GWA){
+                top = i;
+            }
+        }
+            printf("Valedictorian: %s %s\n", studentList[top].firstName, studentList[top].lastName);
+            return top;
+        }    
     int gwa(int smth){
-    //
+        int top = 0;
+        for (int i = 1; i < recordCount; i++){
+            if (studentList[i].GWA < studentList[top].GWA){
+                top = i;
+            }
+        }
+            printf("GWA: %.2f\n", studentList[top].GWA);
+            return 0;
 }
+
     int latinCounter(int smth){
-        // Summa
+        int summa = 0;
+        int magna = 0;
+        int cum = 0;
+    
+        for (int i = 0; i < recordCount; i++) {
+            if (studentList[i].GWA >= 1.00 && studentList[i].GWA <= 1.20) {
+                summa++; 
+            }
+            else if (studentList[i].GWA > 1.20 && studentList[i].GWA <= 1.45) {
+                magna++; 
+            }
+            else if (studentList[i].GWA > 1.45 && studentList[i].GWA <= 1.75) {
+                cum++; 
+            }
+        }
+        printf("Summa cum laude: %d\n", summa);
+        printf("Magna cum laude: %d\n", magna);
+        printf("Cum laude: %d\n", cum);
+        return 0;
+}
+        
 
-        // Magna
+    
 
-        // Cum
-    }
+        
 
 
     // ---------------------
@@ -252,7 +335,6 @@ int summarizeRecords(int smth){
     // Magna Cum laude: 2
     // Cum laude: 7
     // ---------------------
-}
 
 
 int saveRecords(int smth){
@@ -260,10 +342,11 @@ int saveRecords(int smth){
 }
 
 int menu(){
-    printf("Please Select the function to perform\n");
-    printf("------------------------------\n");
-    printf("[1] Load Records\n[2] Display All Records\n[3] Sort Records GWA or by LastName\n[4] Search Record by ID\n[5] Edit Record\n[6] Add a student\n[7] Delete a Record by ID\n[8] Statistical Overview\n[9] Save Records and Exit\n");
-    printf("------------------------------\n");
+    while (1){
+        printf("Please Select the function to perform\n");
+        printf("------------------------------\n");
+        printf("[1] Load Records\n[2] Display All Records\n[3] Sort Records GWA or by LastName\n[4] Search Record by ID\n[5] Edit Record\n[6] Add a student\n[7] Delete a Record by ID\n[8] Statistical Overview\n[9] Save Records and Exit\n");
+        printf("------------------------------\n");
     
     scanf("%d", &menuNum);
     switch (menuNum){
@@ -292,11 +375,12 @@ int menu(){
             summarizeRecords(1);
             break;
         case 9:
-            summarizeRecords(1);
-            break;
+            saveRecords(1);
+            free(studentList);
+            return 0;
         default:
             printf("Please Enter Valid Function!\n");
-            menu();
+        }
     }
 }
 
