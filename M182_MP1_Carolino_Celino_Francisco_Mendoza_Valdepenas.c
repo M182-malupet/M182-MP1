@@ -420,7 +420,7 @@ int summarizeRecords(int smth){
                 top = i;
             }
         }
-            printf("GWA: %.2f\n", studentList[top].GWA);
+            printf("GWA: %f\n", studentList[top].GWA);
             return 0;
 }
 
