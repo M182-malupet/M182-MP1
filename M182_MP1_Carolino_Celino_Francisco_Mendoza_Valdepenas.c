@@ -131,7 +131,7 @@ int displayAllRecords(int smth){
     }
     
     for (int i = 0; i < recordCount; i++) {
-printf("%s | %s | %s | %c | %d | %s | %f\n",
+printf("%s | %s | %s | %c | %d | %s | %.2f\n",
     studentList[i].studentID,
     studentList[i].lastName,
     studentList[i].firstName,
@@ -274,33 +274,73 @@ int addStudent(int smth){
 int deleteRecord(int smth){
     //
 }
+int totalStudents(int smth);
+int totalMales(int smth);
+int totalFemales(int smth);
+float meanAges(int smth);
+float medianAges(int smth);
+int modeAges(int smth);
+int valedictorian(int smth);
+int latinCounter(int smth);
 
 int summarizeRecords(int smth){
-    
+    if (studentList == NULL) {
+        printf("\n No records!\n");
+        return 0;
+    } else {
+        if (recordCount == 0) {
+            printf("\n No records!\n");
+            return 0;
+        }
+    }
     printf("Statistical Overview of Students\n");
     printf("------------------------------\n");
 
+    printf("Total Number of Students: %d\n", totalStudents());
+    printf("Number of Males: %d\n", totalMales());
+    printf("Number of Females: %d\n\n", totalFemales());
+
+    printf("Age Statistics\n");
+    printf("Mean Age: %d\n", meanAges());
+    printf("Median Age: %d\n", medianAges());
+    printf("Mode Age: %d\n\n", modeAges());
+}
+
+
     int totalStudents(int smth){
-        //
+        return recordCount;
     }
     int totalMales(int smth){
-        //
+        int count = 0;
+        for (int i = 0; i < recordCount; i++) {
+            if (studentList[i].sex == 'M') {
+                count++;
+            } 
+        return count;
     }
 
-    int totalFemale(int smth){
-        //
+    int totalFemales(int smth){
+        int count = 0;
+        for ( int i = 0; i < recordCount; i++) {
+            if (studentList[i].sex == 'F') {
+                count++;
     }
-
+    return count;
+}
 
 
     // Age Statistics
 
-    int meanAges(int smth){
-        //
+    float meanAges(int smth){
+       int sum = 0;
+        for (int i = 0; i < recordCount; i++) {
+            sum = sum + studentList[i].age;
+        }
+        return (float) sum/ recordCount;
     }
 
     int medianAges(int smth){
-        //
+        int ages[recordCount];
     }
 
     int modeAges(int smth){
@@ -316,6 +356,9 @@ int summarizeRecords(int smth){
         //GWA display ()
     }
 
+    int gwa(int smth){
+    //
+}
     int latinCounter(int smth){
         // Summa
 
@@ -348,9 +391,6 @@ int summarizeRecords(int smth){
     // ---------------------
 }
 
-int gwa(int smth){
-    //
-}
 
 int saveRecords(int smth){
     //
