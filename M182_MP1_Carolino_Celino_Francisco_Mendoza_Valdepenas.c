@@ -247,7 +247,7 @@ int editRecord(int smth){
 			while(1){
 				gwa = 0;
 				printf("Enter new GWA: ");
-				scanf("%.2f", &gwa);
+				scanf("%f", &gwa);
 				while ((ch = getchar()) != '\n' && ch != EOF);
 				if( gwa < 1.00 || gwa > 5.00){
 					printf("Invalid input\n");
