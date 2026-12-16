@@ -43,10 +43,13 @@ int loadRecords(int smth){
 }
 
 int displayAllRecords(int smth){
+    if (studentList == NULL){
+        loadRecords(smth);
     if (studentList == NULL) {
         printf("\nNo Records Found!\n");
         return 0;
     }
+}
 for (int i = 0; i < recordCount; i++) {
 printf("%s | %s | %s | %c | %d | %s | %f\n",
     studentList[i].studentID,
