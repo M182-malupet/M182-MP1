@@ -413,13 +413,7 @@ int summarizeRecords(int smth){
             printf("Valedictorian: %s %s\n", studentList[top].firstName, studentList[top].lastName);
             return top;
         }    
-    int gwa(int smth){
-        int top = 0;
-        for (int i = 1; i < recordCount; i++){
-            if (studentList[i].GWA < studentList[top].GWA){
-                top = i;
-            }
-        }
+    int gwa(int top){
             printf("GWA: %.2f\n", studentList[top].GWA);
             return 0;
 }
