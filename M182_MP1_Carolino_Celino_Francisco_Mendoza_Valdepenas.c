@@ -33,6 +33,30 @@ int recordCounter(int arrayNatin){
     //counts teh number of student in the class array
 }
 
+int writeRecordsToCSV(const char *filename) {
+    FILE *fp = fopen(filename, "w");
+    if (fp == NULL) {
+        printf("Error in opening %s\n", filename);
+        return 0;
+    }
+
+    for (int i = 0; i < recordCount; i++) {
+        fprintf(fp, "%s,%s,%s,%c,%d,%s,%.2f\n",
+                studentList[i].studentID,
+                studentList[i].lastName,
+                studentList[i].firstName,
+                studentList[i].sex,
+                studentList[i].age,
+                studentList[i].course,
+                studentList[i].GWA);
+    }
+
+    if (fclose(fp) == EOF) {
+        printf("Error in closing %s\n", filename);
+        return 0;
+    }
+    return 1;
+}
 
 int loadRecords(){
     // StartUp Routine
@@ -128,7 +152,120 @@ int searchRecord(int smth){
 }
 
 int editRecord(int smth){
-    //
+    char ID[11];
+	int choice, ch;
+	
+	printf("Enter Student ID: ");
+	if (fgets(ID, sizeof(ID), stdin) != NULL) 
+    		ID[strcspn(ID, "\r\n")] = '\0';
+	
+	int found = findRecordIndex(ID);
+	if (found == -1) {
+		printf("Student ID not found.\n");
+		return 0;	
+	}
+	
+    printf("1. Last Name\n2. First Name\n3. Sex\n4. Age\n5. Course\n6. GWA");
+	
+    while(1){
+		printf("Which field do you want to edit? ");
+   		int result = scanf("%d", &choice);
+   		while ((ch = getchar()) != '\n' && ch != EOF);   
+
+    		if (result != 1 || choice < 1 || choice > 6) {
+       	 		printf("Invalid input\n");
+        		continue;                                    
+  		}	
+
+   		break;                   
+	}
+	
+	switch(choice){
+		case 1:
+        		printf("Enter new Last Name: ");
+			if(fgets(studentList[found].lastName, sizeof(studentList[found].lastName), stdin) != NULL){
+				studentList[found].lastName[strcspn(studentList[found].lastName, "\r\n")] = '\0';
+			} else {
+                return 0;
+            }
+            break;
+
+	    case 2:
+			printf("Enter new First Name: ");
+			if(fgets(studentList[found].firstName, sizeof(studentList[found].firstName), stdin) != NULL){
+				studentList[found].firstName[strcspn(studentList[found].firstName, "\r\n")] = '\0';
+			} else {
+                return 0;
+            }
+            break;
+			
+		case 3: {
+			char sex;
+			while (1){	
+				sex = 0;
+				printf("Enter new Sex (M/F): ");
+				scanf(" %c", &sex);
+				while ((ch = getchar()) != '\n' && ch != EOF);
+				if(sex != 'M' && sex != 'F' ){
+					printf("Invalid input\n");
+					continue;
+				}
+				break;
+			}
+			studentList[found].sex = sex;
+			break;
+		}
+	
+		case 4: {
+			int age ;		
+			while(1){
+				age = 0;
+				printf("Enter new Age: ");
+				scanf("%d", &age);
+				while ((ch = getchar()) != '\n' && ch != EOF);
+				if( age <= 0){
+					printf("Invalid input\n");
+					continue;
+				}
+				break;
+			}
+			studentList[found].age = age;
+			break;
+		}
+	
+		case 5:
+			printf("Enter new Course: ");
+			if(fgets(studentList[found].course, sizeof(studentList[found].course), stdin) != NULL) {
+				studentList[found].course[strcspn(studentList[found].course, "\r\n")] = '\0';
+            } else {
+                return 0;
+            }
+			break;		
+		case 6: {
+			float gwa ;
+			while(1){
+				gwa = 0;
+				printf("Enter new GWA: ");
+				scanf("%2f", &gwa);
+				while ((ch = getchar()) != '\n' && ch != EOF);
+				if( gwa < 1.00 || gwa > 5.00){
+					printf("Invalid input\n");
+					continue;
+				}
+				break;
+			}
+			studentList[found].GWA = gwa;
+			break;
+		}
+	}
+
+	if (!writeRecordsToCSV("students.csv")) {
+        printf("CSV was not updated.\n");
+        return 0;
+    }
+
+    printf("Record updated and saved to students.csv.\n");
+    return 1;
 }
 
 int addStudent(int smth){
