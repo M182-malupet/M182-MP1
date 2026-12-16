@@ -26,6 +26,8 @@ typedef struct {
     float GWA;
 } Student;
 int menuNum;
+Student *studentList = NULL;
+int recordCount = 0;
 
 int recordCounter(int arrayNatin){
     //counts teh number of student in the class array
@@ -97,12 +99,24 @@ int loadRecords(){
 }
 
 int displayAllRecords(int smth){
-    if (s   tudentList == NULL){   
+    if (studentList == NULL){   
         loadRecords(smth);
     if (studentList == NULL) {
         printf("\nNo Records Found!\n");
         return 0;
     }
+    
+    for (int i = 0; i < recordCount; i++) {
+printf("%s | %s | %s | %c | %d | %s | %f\n",
+    studentList[i].studentID,
+    studentList[i].lastName,
+    studentList[i].firstName,
+    studentList[i].sex,
+    studentList[i].age,
+    studentList[i].course,
+    studentList[i].GWA);
+    }
+    return 0;
 }
 
 int sortRecords(int smth){
