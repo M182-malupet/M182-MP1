@@ -17,6 +17,7 @@
 
 
 typedef struct {
+    Student *studentList = NULL;
     char studentID[10]; // Unique identitfier 2026-12345
     char lastName[50];
     char firstName[50];
@@ -24,6 +25,7 @@ typedef struct {
     int age;
     char course[20];
     float GWA;
+    int recordCount = 0;
 } Student;
 int menuNum;
 
@@ -41,7 +43,21 @@ int loadRecords(int smth){
 }
 
 int displayAllRecords(int smth){
-    //
+    if (studentList == NULL) {
+        printf("\nNo Records Found!\n");
+        return 0;
+    }
+for (int i = 0; i < recordCount; i++) {
+printf("%s | %s | %s | %c | %d | %s | %f\n",
+    studentList[i].studentID,
+    studentList[i].lastName,
+    studentList[i].firstName,
+    studentList[i].sex,
+    studentList[i].age,
+    studentList[i].course,
+    studentList[i].GWA);
+    }
+    return 0;
 }
 
 int sortRecords(int smth){
