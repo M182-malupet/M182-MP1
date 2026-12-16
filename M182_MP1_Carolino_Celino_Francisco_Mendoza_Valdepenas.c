@@ -97,7 +97,7 @@ int loadRecords(){
 }
 
 int displayAllRecords(int smth){
-    if (studentList == NULL){   
+    if (s   tudentList == NULL){   
         loadRecords(smth);
     if (studentList == NULL) {
         printf("\nNo Records Found!\n");
