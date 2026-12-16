@@ -247,7 +247,7 @@ int editRecord(int smth){
 			while(1){
 				gwa = 0;
 				printf("Enter new GWA: ");
-				scanf("%.2f", &gwa);
+				scanf("%f", &gwa);
 				while ((ch = getchar()) != '\n' && ch != EOF);
 				if( gwa < 1.00 || gwa > 5.00){
 					printf("Invalid input\n");
@@ -413,14 +413,8 @@ int summarizeRecords(int smth){
             printf("Valedictorian: %s %s\n", studentList[top].firstName, studentList[top].lastName);
             return top;
         }    
-    int gwa(int smth){
-        int top = 0;
-        for (int i = 1; i < recordCount; i++){
-            if (studentList[i].GWA < studentList[top].GWA){
-                top = i;
-            }
-        }
-            printf("GWA: %f\n", studentList[top].GWA);
+    int gwa(int top){
+            printf("GWA: %.2f\n", studentList[top].GWA);
             return 0;
 }
 
