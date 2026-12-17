@@ -1,0 +1,80 @@
+# Product Requirements Document — Student Records Management System (MP1)
+
+> **Companion docs** · How it's built: [`SDD.md`](SDD.md) · Why: [`adr/`](adr/README.md) · Work: GitHub Issues, milestone *System Functionality and Menu*
+
+| | |
+| --- | --- |
+| Course | MATH 182 — Introduction to Computer Programming, UP Baguio |
+| Group | <!-- group name --> |
+| Members | <!-- Name (@github) — one per line --> |
+| Deadline | 17 December 2026, 12:00 PM (no late submissions) |
+| Status | Draft |
+
+## 1. Overview
+
+### 1.1 Problem
+<!-- 2–3 sentences: who keeps student records, what is hard about it without this program. -->
+
+### 1.2 Solution
+A menu-driven C program that loads student records from `students.csv` into dynamic memory,
+lets the user display, sort, search, edit, add, delete and summarize them, and saves them back
+to disk without leaking memory.
+
+### 1.3 Users
+<!-- e.g. a registrar's office staff member using a terminal. What do they need from it? -->
+
+## 2. Goals and non-goals
+
+**Goals**
+- Every required module from spec §1 works from the menu.
+- The CSV always reflects edits, additions and deletions.
+- Bad input and failed allocations/file opens never crash the program (spec §2).
+
+**Non-goals** (out of scope)
+- A GUI, a database, multiple users at once.
+- <!-- add anything the group decided not to do -->
+
+## 3. Data
+
+`Student`: `studentID` (char[10], unique), `lastName` (char[50]), `firstName` (char[50]),
+`sex` (char), `age` (int, > 0), `course` (char[20]), `GWA` (float, 1.00–5.00).
+CSV column order: <!-- write the exact header line of students.csv -->
+
+## 4. Features and acceptance criteria
+
+Each feature is one GitHub issue; the issue holds the full checklist. Keep this table in sync.
+
+| # | Module | User can… | Key acceptance criteria | Issue | Owner |
+| --- | --- | --- | --- | --- | --- |
+| F0 | Menu | pick any option repeatedly until Save and Exit | invalid choice re-prompts; no crash on letters | # | |
+| F1 | `loadRecords` | start the program with records already loaded | `calloc` + `strtok`; count matches file rows; missing file handled | # | |
+| F2 | `displayAllRecords` | see every record in a table | aligned columns; "No records" when empty | # | |
+| F3 | `sortRecords` | sort by last name or GWA and see the result | whole records move; option to save new/append | # | |
+| F4 | `searchRecord` | find a student by ID | linear search + `strcmp`; not-found message | # | |
+| F5 | `editRecord` | change a student's data | validated; CSV updated | # | |
+| F6 | `addStudent` | add one from keyboard or many from `additionalstudents.csv` | `realloc`; unique ID; validated; CSV updated | # | |
+| F7 | `deleteRecord` | remove a student by ID | shift + `realloc` shrink; confirm; CSV updated | # | |
+| F8 | `summarizeRecords` | see totals, sex breakdown, age mean/median/mode, valedictorian, Latin honors | matches spec example layout; 0 records safe | # | |
+| F9 | `saveRecords` | save (new file or append) and exit | `free(studentList)`; success message; round trip works | # | |
+
+## 5. Non-functional requirements
+
+| ID | Requirement |
+| --- | --- |
+| NFR-1 | Compiles with `gcc -Wall -Wextra` and zero warnings (CI enforces `-Werror`). |
+| NFR-2 | Every `malloc`/`calloc`/`realloc` and `fopen` result is checked (spec §2). |
+| NFR-3 | No string input can overflow its buffer. |
+| NFR-4 | No memory leaks on any exit path. |
+
+## 6. Release plan
+
+| Milestone | Due | Exit criteria |
+| --- | --- | --- |
+| System Functionality and Menu | 12 Dec 2026 | F0–F9 merged to `main` |
+| Hardening and Submission | 16 Dec 2026 | validation + error sweep merged; report done; zip submitted |
+
+## 7. Open questions
+<!-- Things to ask the instructor or decide as a group. Move answers into ADRs. -->
+- The spec's `char studentID[10]` holds at most 9 characters plus `'\0'`, but its example ID
+  `"2026-00123"` is 10 characters. Ask the instructor: keep `[10]` exactly (and IDs are shorter in
+  `students.csv`?) or allow `[11]`? Check the real IDs in `students.csv` first.
