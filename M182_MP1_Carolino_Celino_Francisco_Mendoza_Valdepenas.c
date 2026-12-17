@@ -53,9 +53,9 @@ void error(int returnValue){
     }
 }
 
-Student *studentList;
+Student *studentList = NULL;
 FILE *studentsCSV;
-int recordCount;
+int recordCount = 0;
 char buffer[1000];
 char *token;
 
@@ -156,6 +156,7 @@ int displayAllRecords(){
 
 int sortRecords(int smth){
     //
+    return 0;
 }
 
 
@@ -242,19 +243,21 @@ int editRecord(){
 	
     printf("1. Last Name\n2. First Name\n3. Sex\n4. Age\n5. Course\n6. GWA\n");
 	
-    while(1){
-		printf("Which field do you want to edit? ");
-   		int result = scanf("%d", &choice);
-   		while ((ch = getchar()) != '\n' && ch != EOF);   
+        while(1){
+        printf("Which field do you want to edit? ");
+        int result = scanf("%d", &choice);
+        while ((ch = getchar()) != '\n' && ch != EOF);
 
-    		if (result != 1 || choice < 1 || choice > 6) {
-       	 		printf("Invalid input\n");
-        		continue;                                    
-  		}	
+        if (result != 1 || choice < 1 || choice > 6) {
+            printf("Invalid input\n");
+            continue;
+        }
 
-   		break;                   
-	}
-	
+        break;
+    }
+	int age;
+    char sex;
+    float gwa;
 	switch(choice){
 		case 1:
         		printf("Enter new Last Name: ");
@@ -275,7 +278,7 @@ int editRecord(){
             break;
 			
 		case 3: {
-			char sex;
+			
 			while (1){	
 				sex = 0;
 				printf("Enter new Sex (M/F): ");
@@ -290,9 +293,9 @@ int editRecord(){
 			studentList[found].sex = sex;
 			break;
 		}
-	
+
 		case 4: {
-			int age ;		
+					
 			while(1){
 				age = 0;
 				printf("Enter new Age: ");
@@ -317,7 +320,7 @@ int editRecord(){
             }
 			break;		
 		case 6: {
-			float gwa ;
+			
 			while(1){
 				gwa = 0;
 				printf("Enter new GWA: ");
@@ -340,6 +343,7 @@ int editRecord(){
     }
 
     printf("Record updated and saved to students.csv.\n");
+    return 1;
 }
 
 int idCheck(const char *str){
@@ -368,10 +372,11 @@ int idCheck(const char *str){
     return 1;
 }
 int addStudent() {
-    int choose, ch;
+    int choose, ch, inputResult;
     char valid = 'N';
     char newID[11];
-    int inputResult;
+    int age;
+    float gwa;
 
     printf("Please choose a method for adding to records:\n");
 
@@ -912,10 +917,34 @@ int summarizeRecords(){
         printf("Magna cum laude: %d\n", magna);
         printf("Cum laude: %d\n", cum);
         printf("------------------------------\n");
+        return 0;
 }
+
+// ---------------------
+// Statistical Overview of Student Records
+//
+// Total Number of Students: 20
+// Number of Males: 9
+// Number of Females: 11
+//
+// Age Statistics (in Years)
+// Mean Age: 18
+// Median Age: 19
+// Mode Age: 16
+//
+// Top Academic Honor
+// Valedictorian: Izuku Midoriya
+// GWA: 1.03
+//
+// Latin Honors Count
+// Summa cum laude: 2
+// Magna Cum laude: 2
+// Cum laude: 7
+// ---------------------
 
 int saveRecords(int smth){
     printf("did 9");
+    return 0;
 }
 
 int menu(int menuNum){
@@ -950,10 +979,8 @@ int menu(int menuNum){
         default:
             printf("Please Enter Valid Function!\n");
     }
+    return 0;
 }
-
-// free()
-
 
 int main() {
 
@@ -969,6 +996,7 @@ int main() {
         menu(num);
     } while (num != 9);
 
-    // free();
+    free(studentList);
+    studentList = NULL;
     return 0;
 }
