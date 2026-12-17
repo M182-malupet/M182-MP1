@@ -154,7 +154,7 @@ int displayAllRecords(){
 }
 
 
-int sortRecords(int smth){
+int sortRecords(){
     if (studentList == NULL){
 	printf("\nNo records!\n");
 	return 0;
@@ -174,7 +174,7 @@ int sortRecords(int smth){
 		}
 }
 	printf("\nRecords sorted by Last Name Alphabetically:\n");
-	displayAllRecords(1);
+	displayAllRecords();
 	return 0;
 }
 
@@ -975,7 +975,7 @@ int menu(int menuNum){
             error(displayAllRecords());
             break;
         case 3:
-            sortRecords(1);
+            sortRecords();
             break;
         case 4:
             searchRecord();
