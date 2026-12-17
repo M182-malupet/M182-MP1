@@ -975,7 +975,7 @@ int menu(int menuNum){
             error(displayAllRecords());
             break;
         case 3:
-            sortRecords(1);
+            sortRecords();
             break;
         case 4:
             searchRecord();
