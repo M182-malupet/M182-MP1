@@ -76,19 +76,16 @@ int loadRecords(){
         return 1;
     } 
 
-    recordCount = recordCounter(studentsCSV);
-    
-    fclose(studentsCSV);
-
-    printf("Total Number of Students: %d\n", recordCount);
+    int lineCount = recordCounter(studentsCSV);
 
     //checks CSV is empty
-    if (recordCount == 0) {
+    if (lineCount == 0) {
+        fclose(studentsCSV);
         return 3;
     };
 
     //allocates memory for the global array pointer
-    Student *newList = calloc(recordCount,sizeof(Student));
+    Student *newList = calloc(lineCount,sizeof(Student));
 
     //check if calloc failed to allocate memory
     if (newList == NULL) {
@@ -98,16 +95,9 @@ int loadRecords(){
 
     rewind(studentsCSV);
 
-    //rereading the file to store into the struct
-    studentsCSV = fopen("students.csv", "r");
-
-    if (studentsCSV == NULL){
-        return 1;
-    }
-
     int i = 0;
     int lineNumber = 0;
-    while (i < recordCount && fgets(buffer, sizeof(buffer), studentsCSV)){
+    while (i < lineCount && fgets(buffer, sizeof(buffer), studentsCSV)){
         char *fields[7];
         int fieldCount = 0;
         lineNumber++;
@@ -125,7 +115,7 @@ int loadRecords(){
             strlen(fields[0]) >= sizeof(newList[i].studentID) ||
             strlen(fields[1]) >= sizeof(newList[i].lastName) ||
             strlen(fields[2]) >= sizeof(newList[i].firstName) ||
-            strlen(fields[3]) >= sizeof(newList[i].course)) {
+            strlen(fields[5]) >= sizeof(newList[i].course)) {
             printf("Invalid Row at line %d of students.csv\n", lineNumber);
             free(newList);
             fclose(studentsCSV);
@@ -306,7 +296,6 @@ int editRecord(){
         while(1){
         printf("Which field do you want to edit? ");
         int result = scanf("%d", &choice);
-        while ((ch = getchar()) != '\n' && ch != EOF);
 
         if (result != 1 || choice < 1 || choice > 6) {
             printf("Invalid input\n");
@@ -435,8 +424,6 @@ int addStudent() {
     int choose, ch, inputResult;
     char valid = 'N';
     char newID[11];
-    int age;
-    float gwa;
 
     printf("Please choose a method for adding to records:\n");
 
@@ -963,13 +950,13 @@ int summarizeRecords(){
         int cum = 0;
     
         for (int i = 0; i < recordCount; i++) {
-            if (studentList[i].GWA >= 1.00 && studentList[i].GWA <= 1.20) {
+            if (studentList[i].GWA >= 1.00 && studentList[i].GWA <= 1.20f) {
                 summa++; 
             }
-            else if (studentList[i].GWA > 1.20 && studentList[i].GWA <= 1.45) {
+            else if (studentList[i].GWA > 1.20f && studentList[i].GWA <= 1.45f) {
                 magna++; 
             }
-            else if (studentList[i].GWA > 1.45 && studentList[i].GWA <= 1.75) {
+            else if (studentList[i].GWA > 1.45f && studentList[i].GWA <= 1.75f) {
                 cum++; 
             }
         }
@@ -1218,14 +1205,25 @@ int menu(int menuNum){
 int main() {
 
     int num = 0;
-    
+    int ch;
+    int loadResult = loadRecords();
+    if(loadResult != 0 && loadResult != 3) {
+        error(loadResult);
+        return 1;
+    }
     do {
         printf("Please Select the function to perform\n");
         printf("------------------------------\n");
         printf("[1] Load Records\n[2] Display All Records\n[3] Sort Records GWA or by LastName\n[4] Search Record by ID\n[5] Edit Record\n[6] Add a student\n[7] Delete a Record by ID\n[8] Statistical Overview\n[9] Save Records and Exit\n");
         printf("------------------------------\n");
     
-        scanf("%d", &num);
+        int result = scanf("%d", &num);
+        while ((ch = getchar()) != '\n' && ch != EOF);
+        if (result == EOF) break;
+        if (result != 1 || num < 1 || num > 9) {
+            printf("Invalid input\n");
+            continue;
+        }
         menu(num);
     } while (num != 9);
 
