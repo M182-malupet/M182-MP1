@@ -174,7 +174,7 @@ int sortRecords(int smth){
 		}
 }
 	printf("\nRecords sorted by Last Name Alphabetically:\n");
-	displayAllRecords(1);
+	displayAllRecords();
 	return 0;
 }
 
@@ -961,10 +961,183 @@ int summarizeRecords(){
 // Cum laude: 7
 // ---------------------
 
-int saveRecords(int smth){
-    printf("did 9");
-    return 0;
+void writeRecordsToStream(FILE *fp) {
+    for (int i = 0; i < recordCount; i++) {
+        fprintf(fp, "%s,%s,%s,%c,%d,%s,%.2f\n",
+                studentList[i].studentID,
+                studentList[i].lastName,
+                studentList[i].firstName,
+                studentList[i].sex,
+                studentList[i].age,
+                studentList[i].course,
+                studentList[i].GWA);
+    }
 }
+
+void writeSummaryToStream(FILE *fp) {
+    int top = 0, summa = 0, magna = 0, cum = 0;
+
+    for (int i = 0; i < recordCount; i++) {
+        if (studentList[i].GWA < studentList[top].GWA) {
+            top = i;
+        }
+        if (studentList[i].GWA >= 1.00 && studentList[i].GWA <= 1.20) {
+            summa++;
+        } else if (studentList[i].GWA > 1.20 && studentList[i].GWA <= 1.45) {
+            magna++;
+        } else if (studentList[i].GWA > 1.45 && studentList[i].GWA <= 1.75) {
+            cum++;
+        }
+    }
+
+    fprintf(fp, "Statistical Overview of Students\n");
+    fprintf(fp, "------------------------------\n");
+    fprintf(fp, "Total Number of Students: %d\n", totalStudents());
+    fprintf(fp, "Number of Males: %d\n", totalMales());
+    fprintf(fp, "Number of Females: %d\n\n", totalFemales());
+
+    fprintf(fp, "Age Statistics\n");
+    fprintf(fp, "Mean Age: %.0f\n", meanAges());
+    fprintf(fp, "Median Age: %.0f\n", medianAges());
+    fprintf(fp, "Mode Age: %d\n\n", modeAges());
+
+    fprintf(fp, "Top Academic Honor\n");
+    fprintf(fp, "Valedictorian: %s %s\n", studentList[top].firstName, studentList[top].lastName);
+    fprintf(fp, "GWA: %.2f\n\n", studentList[top].GWA);
+
+    fprintf(fp, "Latin Honors Count\n");
+    fprintf(fp, "Summa cum laude: %d\n", summa);
+    fprintf(fp, "Magna cum laude: %d\n", magna);
+    fprintf(fp, "Cum laude: %d\n", cum);
+    fprintf(fp, "------------------------------\n");
+}
+
+int saveRecords(){
+	
+	int filechoice,	choice, ch;
+	char newfile[30];
+	
+	printf("Do you want to save to a new file[1]? or APPEND to an existing file[2]?\n");
+	while(1){
+		printf("Enter choice: ");
+   		int result = scanf("%d", &filechoice);
+   		while ((ch = getchar()) != '\n' && ch != EOF); 
+    	if (result != 1 || filechoice < 1 || filechoice > 2) {
+       	 	printf("Invalid input\n");
+        	continue;                                    
+  		}	
+
+   		break;                   
+	}
+
+	if(filechoice == 1){
+		printf("Enter the name of new file: ");
+		if(fgets(newfile, sizeof(newfile), stdin) == NULL)
+			return 0;	
+		newfile[strcspn(newfile, "\r\n")] = '\0';
+		if(newfile[0] == '\0'){
+			printf("File name cannot be blank\n");
+			return 0;
+		}
+		
+		FILE *fp = fopen(newfile, "r");
+		if (fp != NULL){
+			fclose(fp);
+			printf("File already exists\n");
+			return 0;
+		}
+
+
+		while (1) {
+        		printf("What do you want to save?\n[1]  Updated Records\n[2] Sorted Records\n[3] Summary of Records\n");
+        		int result = scanf("%d", &choice);
+        		while ((ch = getchar()) != '\n' && ch != EOF);
+
+        		if (result == EOF)
+           			return 0;
+       	 		if (result != 1 || choice < 1 || choice > 3) {
+          			printf("Invalid input\n");
+            			continue;
+        		}
+        		break;
+  		}
+		
+		
+		fp = fopen(newfile, "w");
+		if(fp == NULL){
+			printf("Could not open the file\n");
+			return 0;
+		}
+
+		if (choice == 1)
+			writeRecordsToStream(fp);
+
+		else if (choice == 2) { 
+			sortRecords(1);
+			writeRecordsToStream(fp);
+		}
+
+		else if (choice ==3)
+			writeSummaryToStream(fp); 
+
+		fclose(fp); 
+		printf("Saved to %s\n", newfile);
+	}
+	
+	if(filechoice == 2){
+
+		printf("Enter the name of the file: ");
+		if(fgets(newfile, sizeof(newfile), stdin) == NULL)
+			return 0;	
+		newfile[strcspn(newfile, "\r\n")] = '\0';
+		if(newfile[0] == '\0'){
+			printf("File name cannot be blank\n");
+			return 0;
+        }
+		FILE *fp = fopen(newfile, "r");
+		if (fp == NULL){
+			printf("File does not exist\n");
+			return 0;
+		}
+		fclose(fp);
+
+		while (1) {
+        		printf("What do you want to append to the existing file?\n[1] Updated Records\n[2] Sorted Records\n[3] Summary of Records\n");
+        		int result = scanf("%d", &choice);
+        		while ((ch = getchar()) != '\n' && ch != EOF);
+
+        		if (result == EOF)
+           			return 0;
+       	 		if (result != 1 || choice < 1 || choice > 3) {
+          			printf("Invalid input\n");
+            			continue;
+        		}
+        		break;
+  		}
+		
+		fp = fopen(newfile, "a");
+		if(fp == NULL){
+			printf("Could not open the file\n");
+			return 0;
+		}
+
+		if (choice == 1)
+			writeRecordsToStream(fp);
+
+		if (choice ==2) {
+			sortRecords(1);
+			writeRecordsToStream(fp);
+		}
+
+		if (choice ==3)
+			writeSummaryToStream(fp);
+
+		fclose(fp);
+		printf("Saved to %s\n", newfile);
+    }
+    return 1; 
+}
+
 
 int menu(int menuNum){
     switch (menuNum){
@@ -993,7 +1166,7 @@ int menu(int menuNum){
             summarizeRecords();
             break;
         case 9:
-            saveRecords(1);
+            saveRecords();
             break;
         default:
             printf("Please Enter Valid Function!\n");
