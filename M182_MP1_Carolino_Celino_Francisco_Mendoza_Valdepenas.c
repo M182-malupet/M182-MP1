@@ -88,14 +88,15 @@ int loadRecords(){
     };
 
     //allocates memory for the global array pointer
-    studentList = calloc(recordCount,sizeof(Student));
+    Student *newList = calloc(recordCount,sizeof(Student));
 
     //check if calloc failed to allocate memory
-    if (studentList == NULL) {
+    if (newList == NULL) {
+        fclose(studentsCSV);
         return 2;
     }
 
-
+    rewind(studentsCSV);
 
     //rereading the file to store into the struct
     studentsCSV = fopen("students.csv", "r");
@@ -105,32 +106,50 @@ int loadRecords(){
     }
 
     int i = 0;
-    while (fgets(buffer, sizeof(buffer), studentsCSV)){
+    int lineNumber = 0;
+    while (i < recordCount && fgets(buffer, sizeof(buffer), studentsCSV)){
+        char *fields[7];
+        int fieldCount = 0;
+        lineNumber++;
+
         token = strtok(buffer, ",\r\n");
-        strcpy(studentList[i].studentID, token);
-
-        token = strtok(NULL, ",\r\n");
-        strcpy(studentList[i].lastName, token);
-
-        token = strtok(NULL, ",\r\n");
-        strcpy(studentList[i].firstName, token);
-
-        token = strtok(NULL, ",\r\n");
-        studentList[i].sex = token[0];
-
-        token = strtok(NULL, ",\r\n");
-        studentList[i].age = atoi(token);
-
-        token = strtok(NULL, ",\r\n");
-        strcpy(studentList[i].course, token);
-
-        token = strtok(NULL, ",\r\n");
-        studentList[i].GWA = atof(token);
-
+        while (token != NULL && fieldCount < 7) {
+            fields[fieldCount] = token;
+            fieldCount++;
+            token = strtok(NULL, ",\r\n");
+        }
+        if (fieldCount == 0) {
+            continue;
+        }
+        if(fieldCount != 7 || token != NULL || 
+            strlen(fields[0]) >= sizeof(newList[i].studentID) ||
+            strlen(fields[1]) >= sizeof(newList[i].lastName) ||
+            strlen(fields[2]) >= sizeof(newList[i].firstName) ||
+            strlen(fields[3]) >= sizeof(newList[i].course)) {
+            printf("Invalid Row at line %d of students.csv\n", lineNumber);
+            free(newList);
+            fclose(studentsCSV);
+            return 5;
+        }
+        strcpy(newList[i].studentID, fields[0]);
+        strcpy(newList[i].lastName, fields[1]);
+        strcpy(newList[i].firstName, fields[2]);
+        newList[i].sex = fields[3][0];
+        newList[i].age = atoi(fields[4]);
+        strcpy(newList[i].course, fields[5]);
+        newList[i].GWA = atof(fields[6]);
         i++;
     }
     fclose(studentsCSV);
 
+    if(i == 0) {
+        free(newList);
+        return 3;
+    }
+    free(studentList);
+    studentList = newList;
+    recordCount = i;
+    printf("Successfully loaded %d records from students.csv\n", recordCount);
     return 0;
 }
 
@@ -154,27 +173,49 @@ int displayAllRecords(){
 }
 
 
-int sortRecords(int smth){
-    if (studentList == NULL){
+int sortRecords(){
+    int choice, ch;
+    if (studentList == NULL || recordCount <= 0){
 	printf("\nNo records!\n");
 	return 0;
 	}
-	if (recordCount <= 0) {
-		printf("\nNo records!\n");
-		return 0;
-	}
 
-	for (int i = 0; i < recordCount; i++){
-		for( int j = 0; j < (recordCount - 1); j++) {
-			if (strcmp(studentList[j].lastName, studentList[j+1].lastName) > 0) {
-				Student temp = studentList[j];
-				studentList[j] = studentList[j+1];
-				studentList[j+1] = temp;
-			}
-		}
-}
-	printf("\nRecords sorted by Last Name Alphabetically:\n");
-	displayAllRecords();
+    while(1){
+        printf("Sort records by:\n[1] Last Name\n[2] GWA\n Enter Choice: ");
+        int result = scanf("%d", &choice);
+        while((ch = getchar()) != '\n' && ch != EOF);
+        if(result == EOF){
+            printf("Error reading input.\n");
+            return 0;
+        }
+        if(result != 1 || choice < 1 || choice > 2){
+            printf("Invalid input\n");
+            continue;
+        }
+        break;
+    }
+    for(int i = 0; i < recordCount - 1; i++){
+        for(int j = 0; j < recordCount - i - 1; j++){
+            int outOfOrder;
+            if(choice == 1){
+                outOfOrder = strcmp(studentList[j].lastName, studentList[j + 1].lastName) > 0;
+            } else {
+                outOfOrder = studentList[j].GWA > studentList[j + 1].GWA;
+            }
+            if(outOfOrder){
+                Student temp = studentList[j];
+                studentList[j] = studentList[j + 1];
+                    studentList[j + 1] = temp;
+            }
+        }
+    }
+    
+    if(choice == 1){
+	    printf("\nRecords sorted by Last Name Alphabetically:\n");
+    } else {
+        printf("\nRecords sorted by GWA (Best to Lowest):\n");
+    }
+    displayAllRecords();
 	return 0;
 }
 
@@ -1073,7 +1114,7 @@ int saveRecords(){
 			writeRecordsToStream(fp);
 
 		else if (choice == 2) { 
-			sortRecords(1);
+			sortRecords();
 			writeRecordsToStream(fp);
 		}
 
@@ -1125,7 +1166,7 @@ int saveRecords(){
 			writeRecordsToStream(fp);
 
 		if (choice ==2) {
-			sortRecords(1);
+			sortRecords();
 			writeRecordsToStream(fp);
 		}
 
@@ -1148,7 +1189,7 @@ int menu(int menuNum){
             error(displayAllRecords());
             break;
         case 3:
-            sortRecords(1);
+            sortRecords();
             break;
         case 4:
             searchRecord();
