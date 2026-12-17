@@ -164,16 +164,44 @@ int sortRecords(){
 		return 0;
 	}
 
+	int pick, x;
+ 	printf("\nSort records by:\n");
+    printf("[1] GWA\n");
+    printf("[2] Last Name\n");
+    printf("Enter: ");
+
+	int result = scanf("%d", &pick);
+	while ((x = getchar()) !=  '\n' && x != EOF);
+
+	if (result != 1 || (pick != 1 && pick != 2)) {
+    printf("Invalid choice!\n");
+    return 0;
+}
 	for (int i = 0; i < recordCount; i++){
 		for( int j = 0; j < (recordCount - 1); j++) {
-			if (strcmp(studentList[j].lastName, studentList[j+1].lastName) > 0) {
-				Student temp = studentList[j];
-				studentList[j] = studentList[j+1];
-				studentList[j+1] = temp;
+			if (pick == 1) {
+			if (studentList[j].GWA > studentList[j+1].GWA) {
+           		Student temp = studentList[j];
+            	studentList[j] = studentList[j+1];
+            	studentList[j+1] = temp;
 			}
+		} 
+			else {
+				if (strcmp(studentList[j].lastName, studentList[j+1].lastName) > 0) {
+                    Student temp = studentList[j];
+                    studentList[j] = studentList[j+1];
+                    studentList[j+1] = temp;
+                }
+			}
+		}		
+	}
+
+	if (pick == 1) {
+		printf("\nRecords sorted by GWA:\n");
+	}
+		else {
+		printf("\nRecords sorted by Last Name Alphabetically:\n");
 		}
-}
-	printf("\nRecords sorted by Last Name Alphabetically:\n");
 	displayAllRecords();
 	return 0;
 }
