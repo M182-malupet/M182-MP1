@@ -145,7 +145,27 @@ printf("%s | %s | %s | %c | %d | %s | %.2f\n",
 }
 
 int sortRecords(int smth){
-    //
+    if (studentList == NULL){
+	printf("\nNo records!\n");
+	return 0;
+	}
+	if (recordCount <= 0) {
+		printf("\nNo records!\n");
+		return 0;
+	}
+
+	for (int i = 0; i < recordCount; i++){
+		for( int j = 0; j < (recordCount - 1); j++) {
+			if (strcmp(studentList[j].lastName, studentList[j+1].lastName) > 0) {
+				Student temp = studentList[j];
+				studentList[j] = studentList[j+1];
+				studentList[j+1] = temp;
+			}
+		}
+}
+	printf("\nRecords sorted by Last Name Alphabetically:\n");
+	displayAllRecords(1);
+	return 0;
 }
 
 int searchRecord(int smth){
