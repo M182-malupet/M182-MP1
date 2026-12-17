@@ -280,7 +280,6 @@ int editRecord(){
     char ID[11];
 	int choice, ch;
 	
-    while ((ch = getchar()) != '\n' && ch != EOF);
 	printf("Enter Student ID: ");
 	if (fgets(ID, sizeof(ID), stdin) != NULL) 
     		ID[strcspn(ID, "\r\n")] = '\0';
@@ -296,6 +295,8 @@ int editRecord(){
         while(1){
         printf("Which field do you want to edit? ");
         int result = scanf("%d", &choice);
+
+        while ((ch = getchar()) != '\n' && ch != EOF);
 
         if (result != 1 || choice < 1 || choice > 6) {
             printf("Invalid input\n");
@@ -715,8 +716,6 @@ int deleteRecord() {
         printf("No student records available!\n");
         return 3;
     }
-
-    while ((ch = getchar()) != '\n' && ch != EOF);
 
     // ID search
     printf("Enter Student ID to delete: ");
