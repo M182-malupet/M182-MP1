@@ -174,7 +174,7 @@ int sortRecords(int smth){
 		}
 }
 	printf("\nRecords sorted by Last Name Alphabetically:\n");
-	displayAllRecords(1);
+	displayAllRecords();
 	return 0;
 }
 
