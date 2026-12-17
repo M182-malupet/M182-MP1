@@ -154,7 +154,7 @@ int displayAllRecords(){
 }
 
 
-int sortRecords(int smth){
+int sortRecords(){
     if (studentList == NULL){
 	printf("\nNo records!\n");
 	return 0;
